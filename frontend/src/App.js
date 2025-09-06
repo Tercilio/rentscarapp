@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import './App.css';
+import { Toaster, toast } from 'sonner';
 import { Button } from './components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/ui/card';
 import { Input } from './components/ui/input';
@@ -10,13 +12,293 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
 import { Badge } from './components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/ui/table';
-import { Calendar, Car, Users, DollarSign, AlertTriangle, CheckCircle, Clock, Plus, QrCode } from 'lucide-react';
-import { toast } from 'sonner';
+import { Switch } from './components/ui/switch';
+import { 
+  Calendar, Car, Users, DollarSign, AlertTriangle, CheckCircle, Clock, Plus, QrCode,
+  LogOut, Sun, Moon, Home, Settings, BarChart3, CreditCard, UserCheck, CarFront,
+  Zap, TrendingUp, Shield, Bell
+} from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-function App() {
+// Theme Context
+const ThemeContext = React.createContext();
+
+// Theme Provider
+function ThemeProvider({ children }) {
+  const [isDark, setIsDark] = useState(() => {
+    // Check system preference
+    if (typeof window !== 'undefined') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    // Listen for system theme changes
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e) => setIsDark(e.matches);
+    
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
+
+  return (
+    <ThemeContext.Provider value={{ isDark, setIsDark }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+// Auth Context
+const AuthContext = React.createContext();
+
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const checkAuth = async () => {
+    try {
+      const response = await axios.get(`${API}/auth/me`, { withCredentials: true });
+      setUser(response.data);
+    } catch (error) {
+      console.log('Não autenticado');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const login = (userData, sessionToken) => {
+    setUser(userData);
+    // Set cookie
+    document.cookie = `session_token=${sessionToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=None; Secure`;
+  };
+
+  const logout = async () => {
+    try {
+      await axios.post(`${API}/auth/logout`, {}, { withCredentials: true });
+    } catch (error) {
+      console.error('Erro no logout:', error);
+    }
+    setUser(null);
+    document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, login, logout, loading, checkAuth }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+// Landing Page Component
+function LandingPage() {
+  const { isDark } = React.useContext(ThemeContext);
+  const navigate = useNavigate();
+
+  const handleLogin = () => {
+    const redirectUrl = encodeURIComponent(window.location.origin + '/profile');
+    window.location.href = `https://auth.emergentagent.com/?redirect=${redirectUrl}`;
+  };
+
+  return (
+    <div className={`min-h-screen ${isDark ? 'dark bg-slate-900' : 'bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50'}`}>
+      <div className="container mx-auto px-6 py-8">
+        {/* Header */}
+        <header className="flex justify-between items-center mb-16">
+          <div className="flex items-center space-x-3">
+            <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+              <CarFront className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h1 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>RentPay</h1>
+              <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Manager</p>
+            </div>
+          </div>
+          
+          <Button onClick={handleLogin} className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
+            <UserCheck className="h-4 w-4 mr-2" />
+            Entrar com Google
+          </Button>
+        </header>
+
+        {/* Hero Section */}
+        <div className="text-center mb-20">
+          <div className="inline-flex items-center px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-sm font-medium mb-6">
+            <Zap className="h-4 w-4 mr-2" />
+            Sistema Completo de Gestão
+          </div>
+          
+          <h1 className={`text-5xl md:text-7xl font-bold mb-6 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            Gerencie seu
+            <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent block">
+              Aluguel de Carros
+            </span>
+          </h1>
+          
+          <p className={`text-xl md:text-2xl mb-8 max-w-3xl mx-auto ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+            Sistema completo com PIX automático, controle de multas e notificações WhatsApp. 
+            Transforme sua gestão em poucos cliques.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row justify-center gap-4 mb-12">
+            <Button 
+              onClick={handleLogin} 
+              size="lg" 
+              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-lg px-8 py-6"
+            >
+              <UserCheck className="h-5 w-5 mr-2" />
+              Começar Agora - Grátis
+            </Button>
+          </div>
+        </div>
+
+        {/* Features Grid */}
+        <div className="grid md:grid-cols-3 gap-8 mb-20">
+          <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300`}>
+            <CardHeader className="text-center">
+              <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <QrCode className="h-8 w-8 text-white" />
+              </div>
+              <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>PIX Automático</CardTitle>
+              <CardDescription className={isDark ? 'text-slate-300' : 'text-slate-600'}>
+                Gere QR Codes PIX automaticamente com multas progressivas
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300`}>
+            <CardHeader className="text-center">
+              <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Bell className="h-8 w-8 text-white" />
+              </div>
+              <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>WhatsApp Integration</CardTitle>
+              <CardDescription className={isDark ? 'text-slate-300' : 'text-slate-600'}>
+                Envie lembretes semanais automáticos via WhatsApp
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-300`}>
+            <CardHeader className="text-center">
+              <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <BarChart3 className="h-8 w-8 text-white" />
+              </div>
+              <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Dashboard Completo</CardTitle>
+              <CardDescription className={isDark ? 'text-slate-300' : 'text-slate-600'}>
+                Acompanhe receitas, pagamentos e estatísticas em tempo real
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+
+        {/* Features List */}
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-3xl p-12 mb-20">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-white mb-4">Tudo que você precisa</h2>
+            <p className="text-xl text-blue-100">Funcionalidades completas para gestão profissional</p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[
+              { icon: Car, title: "Gestão de Veículos", desc: "Cadastro completo com fotos e documentos" },
+              { icon: Users, title: "Clientes", desc: "Base completa de dados dos locatários" },
+              { icon: CreditCard, title: "Pagamentos PIX", desc: "QR Codes automáticos com multas" },
+              { icon: AlertTriangle, title: "Controle de Atraso", desc: "R$ 50/dia automático em atrasos" },
+              { icon: TrendingUp, title: "Relatórios", desc: "Estatísticas e relatórios detalhados" },
+              { icon: Shield, title: "Seguro & Backup", desc: "Dados protegidos na nuvem" }
+            ].map((feature, index) => (
+              <div key={index} className="flex items-start space-x-4">
+                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <feature.icon className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-1">{feature.title}</h3>
+                  <p className="text-blue-100">{feature.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* CTA Final */}
+        <div className="text-center">
+          <h2 className={`text-4xl font-bold mb-6 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            Pronto para começar?
+          </h2>
+          <p className={`text-xl mb-8 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+            Entre agora e transforme sua gestão de aluguel de carros
+          </p>
+          <Button 
+            onClick={handleLogin} 
+            size="lg" 
+            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-lg px-12 py-6"
+          >
+            <UserCheck className="h-5 w-5 mr-2" />
+            Entrar com Google - É Grátis
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Profile Page Component (handles OAuth callback)
+function ProfilePage() {
+  const { login } = React.useContext(AuthContext);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const handleOAuthCallback = async () => {
+      const fragment = location.hash;
+      if (fragment && fragment.includes('session_id=')) {
+        const sessionId = fragment.split('session_id=')[1];
+        
+        try {
+          const response = await axios.post(`${API}/auth/session`, sessionId, {
+            headers: { 'Content-Type': 'application/json' }
+          });
+          
+          login(response.data.user, response.data.session_token);
+          toast.success('Login realizado com sucesso!');
+          navigate('/dashboard');
+        } catch (error) {
+          console.error('Erro no login:', error);
+          toast.error('Erro ao fazer login');
+          navigate('/');
+        }
+      } else {
+        navigate('/dashboard');
+      }
+    };
+
+    handleOAuthCallback();
+  }, [location, login, navigate]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="text-center">
+        <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+        <p className="text-lg text-slate-600">Processando login...</p>
+      </div>
+    </div>
+  );
+}
+
+// Main Dashboard Component
+function Dashboard() {
+  const { user, logout } = React.useContext(AuthContext);
+  const { isDark, setIsDark } = React.useContext(ThemeContext);
   const [stats, setStats] = useState({});
   const [cars, setCars] = useState([]);
   const [users, setUsers] = useState([]);
@@ -75,9 +357,17 @@ function App() {
     }
   };
 
+  const apiCall = async (url, options = {}) => {
+    return axios({
+      url: `${API}${url}`,
+      withCredentials: true,
+      ...options
+    });
+  };
+
   const loadStats = async () => {
     try {
-      const response = await axios.get(`${API}/dashboard/stats`);
+      const response = await apiCall('/dashboard/stats');
       setStats(response.data);
     } catch (error) {
       console.error('Erro ao carregar estatísticas:', error);
@@ -86,7 +376,7 @@ function App() {
 
   const loadCars = async () => {
     try {
-      const response = await axios.get(`${API}/cars`);
+      const response = await apiCall('/cars');
       setCars(response.data);
     } catch (error) {
       console.error('Erro ao carregar carros:', error);
@@ -95,7 +385,7 @@ function App() {
 
   const loadUsers = async () => {
     try {
-      const response = await axios.get(`${API}/users`);
+      const response = await apiCall('/users');
       setUsers(response.data);
     } catch (error) {
       console.error('Erro ao carregar usuários:', error);
@@ -104,7 +394,7 @@ function App() {
 
   const loadContracts = async () => {
     try {
-      const response = await axios.get(`${API}/contracts/with-details`);
+      const response = await apiCall('/contracts/with-details');
       setContracts(response.data);
     } catch (error) {
       console.error('Erro ao carregar contratos:', error);
@@ -113,7 +403,7 @@ function App() {
 
   const loadPayments = async () => {
     try {
-      const response = await axios.get(`${API}/payments`);
+      const response = await apiCall('/payments');
       setPayments(response.data);
     } catch (error) {
       console.error('Erro ao carregar pagamentos:', error);
@@ -122,7 +412,7 @@ function App() {
 
   const loadOverduePayments = async () => {
     try {
-      const response = await axios.get(`${API}/payments/overdue`);
+      const response = await apiCall('/payments/overdue');
       setOverduePayments(response.data);
     } catch (error) {
       console.error('Erro ao carregar pagamentos em atraso:', error);
@@ -132,10 +422,13 @@ function App() {
   const handleCreateCar = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${API}/cars`, {
-        ...newCar,
-        ano: parseInt(newCar.ano),
-        valor_semanal: parseFloat(newCar.valor_semanal)
+      await apiCall('/cars', {
+        method: 'POST',
+        data: {
+          ...newCar,
+          ano: parseInt(newCar.ano),
+          valor_semanal: parseFloat(newCar.valor_semanal)
+        }
       });
       
       setNewCar({
@@ -159,7 +452,10 @@ function App() {
   const handleCreateUser = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${API}/users`, newUser);
+      await apiCall('/users', {
+        method: 'POST',
+        data: newUser
+      });
       
       setNewUser({
         nome: '',
@@ -181,11 +477,14 @@ function App() {
   const handleCreateContract = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${API}/contracts`, {
-        ...newContract,
-        dia_pagamento: parseInt(newContract.dia_pagamento),
-        valor_semanal: parseFloat(newContract.valor_semanal),
-        data_inicio: new Date(newContract.data_inicio).toISOString()
+      await apiCall('/contracts', {
+        method: 'POST',
+        data: {
+          ...newContract,
+          dia_pagamento: parseInt(newContract.dia_pagamento),
+          valor_semanal: parseFloat(newContract.valor_semanal),
+          data_inicio: new Date(newContract.data_inicio).toISOString()
+        }
       });
       
       setNewContract({
@@ -211,10 +510,13 @@ function App() {
       const nextWeek = new Date();
       nextWeek.setDate(nextWeek.getDate() + 7);
       
-      await axios.post(`${API}/payments`, {
-        contract_id: contractId,
-        valor_original: valorSemanal,
-        data_vencimento: nextWeek.toISOString()
+      await apiCall('/payments', {
+        method: 'POST',
+        data: {
+          contract_id: contractId,
+          valor_original: valorSemanal,
+          data_vencimento: nextWeek.toISOString()
+        }
       });
       
       await loadPayments();
@@ -228,7 +530,9 @@ function App() {
 
   const markAsPaid = async (paymentId) => {
     try {
-      await axios.put(`${API}/payments/${paymentId}/pay`);
+      await apiCall(`/payments/${paymentId}/pay`, {
+        method: 'PUT'
+      });
       await loadPayments();
       await loadOverduePayments();
       await loadStats();
@@ -241,68 +545,94 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center">
+      <div className={`min-h-screen ${isDark ? 'dark bg-slate-900' : 'bg-gradient-to-br from-slate-50 to-blue-50'} flex items-center justify-center`}>
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-lg text-slate-600">Carregando sistema...</p>
+          <p className={`text-lg ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Carregando sistema...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <div className={`min-h-screen ${isDark ? 'dark bg-slate-900' : 'bg-gradient-to-br from-slate-50 to-blue-50'}`}>
       <div className="container mx-auto p-6 space-y-6">
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-slate-800 mb-2">🚗 RentPay Manager</h1>
-          <p className="text-lg text-slate-600">Sistema de Gestão de Aluguel de Carros com PIX</p>
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className={`text-4xl font-bold ${isDark ? 'text-white' : 'text-slate-800'} mb-2`}>
+              <CarFront className="inline h-10 w-10 mr-3 text-blue-600" />
+              RentPay Manager
+            </h1>
+            <p className={`text-lg ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              Bem-vindo, {user?.name}! Sistema de Gestão de Aluguel
+            </p>
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <Sun className="h-4 w-4" />
+              <Switch
+                checked={isDark}
+                onCheckedChange={setIsDark}
+              />
+              <Moon className="h-4 w-4" />
+            </div>
+            <Button 
+              variant="outline" 
+              onClick={logout}
+              className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : ''}
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Sair
+            </Button>
+          </div>
         </div>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+          <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300`}>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Total de Carros</p>
-                  <p className="text-2xl font-bold text-slate-800">{stats.total_cars || 0}</p>
+                  <p className={`text-sm font-medium ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Total de Carros</p>
+                  <p className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>{stats.total_cars || 0}</p>
                 </div>
                 <Car className="h-8 w-8 text-blue-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+          <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300`}>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Usuários</p>
-                  <p className="text-2xl font-bold text-slate-800">{stats.total_users || 0}</p>
+                  <p className={`text-sm font-medium ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Usuários</p>
+                  <p className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>{stats.total_users || 0}</p>
                 </div>
                 <Users className="h-8 w-8 text-green-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+          <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300`}>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Receita Total</p>
-                  <p className="text-2xl font-bold text-slate-800">R$ {(stats.total_revenue || 0).toFixed(2)}</p>
+                  <p className={`text-sm font-medium ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Receita Total</p>
+                  <p className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>R$ {(stats.total_revenue || 0).toFixed(2)}</p>
                 </div>
                 <DollarSign className="h-8 w-8 text-emerald-500" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+          <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300`}>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Pagamentos Atrasados</p>
-                  <p className="text-2xl font-bold text-red-600">{stats.overdue_payments || 0}</p>
+                  <p className={`text-sm font-medium ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Pagamentos Atrasados</p>
+                  <p className="text-3xl font-bold text-red-500">{stats.overdue_payments || 0}</p>
                 </div>
                 <AlertTriangle className="h-8 w-8 text-red-500" />
               </div>
@@ -312,39 +642,57 @@ function App() {
 
         {/* Main Content */}
         <Tabs defaultValue="dashboard" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6 bg-white/80 backdrop-blur-sm">
-            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-            <TabsTrigger value="cars">Carros</TabsTrigger>
-            <TabsTrigger value="users">Usuários</TabsTrigger>
-            <TabsTrigger value="contracts">Contratos</TabsTrigger>
-            <TabsTrigger value="payments">Pagamentos</TabsTrigger>
-            <TabsTrigger value="overdue">Atrasados</TabsTrigger>
+          <TabsList className={`grid w-full grid-cols-6 ${isDark ? 'bg-slate-800' : 'bg-white/80'} backdrop-blur-sm`}>
+            <TabsTrigger value="dashboard" className={isDark ? 'data-[state=active]:bg-slate-700' : ''}>
+              <Home className="h-4 w-4 mr-2" />
+              Dashboard
+            </TabsTrigger>
+            <TabsTrigger value="cars" className={isDark ? 'data-[state=active]:bg-slate-700' : ''}>
+              <Car className="h-4 w-4 mr-2" />
+              Carros
+            </TabsTrigger>
+            <TabsTrigger value="users" className={isDark ? 'data-[state=active]:bg-slate-700' : ''}>
+              <Users className="h-4 w-4 mr-2" />
+              Usuários
+            </TabsTrigger>
+            <TabsTrigger value="contracts" className={isDark ? 'data-[state=active]:bg-slate-700' : ''}>
+              <Settings className="h-4 w-4 mr-2" />
+              Contratos
+            </TabsTrigger>
+            <TabsTrigger value="payments" className={isDark ? 'data-[state=active]:bg-slate-700' : ''}>
+              <CreditCard className="h-4 w-4 mr-2" />
+              Pagamentos
+            </TabsTrigger>
+            <TabsTrigger value="overdue" className={isDark ? 'data-[state=active]:bg-slate-700' : ''}>
+              <AlertTriangle className="h-4 w-4 mr-2" />
+              Atrasados
+            </TabsTrigger>
           </TabsList>
 
-          {/* Dashboard */}
+          {/* Dashboard Tab */}
           <TabsContent value="dashboard">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+              <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
                 <CardHeader>
-                  <CardTitle>Status dos Carros</CardTitle>
+                  <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Status dos Carros</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm">Disponíveis</span>
-                      <Badge variant="outline" className="bg-green-50 text-green-700">
+                      <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Disponíveis</span>
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
                         {stats.cars_available || 0}
                       </Badge>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm">Alugados</span>
-                      <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                      <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Alugados</span>
+                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
                         {stats.cars_rented || 0}
                       </Badge>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm">Manutenção</span>
-                      <Badge variant="outline" className="bg-orange-50 text-orange-700">
+                      <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Manutenção</span>
+                      <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">
                         {stats.cars_maintenance || 0}
                       </Badge>
                     </div>
@@ -352,27 +700,29 @@ function App() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+              <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
                 <CardHeader>
-                  <CardTitle>Resumo de Pagamentos</CardTitle>
+                  <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Resumo de Pagamentos</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm">Pendentes</span>
-                      <Badge variant="outline" className="bg-yellow-50 text-yellow-700">
+                      <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Pendentes</span>
+                      <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
                         {stats.pending_payments || 0}
                       </Badge>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm">Pagos</span>
-                      <Badge variant="outline" className="bg-green-50 text-green-700">
+                      <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Pagos</span>
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
                         {stats.paid_payments || 0}
                       </Badge>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm">Receita Pendente</span>
-                      <span className="text-sm font-semibold">R$ {(stats.pending_revenue || 0).toFixed(2)}</span>
+                      <span className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>Receita Pendente</span>
+                      <span className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-800'}`}>
+                        R$ {(stats.pending_revenue || 0).toFixed(2)}
+                      </span>
                     </div>
                   </div>
                 </CardContent>
@@ -380,39 +730,39 @@ function App() {
             </div>
           </TabsContent>
 
-          {/* Cars */}
+          {/* Cars Tab */}
           <TabsContent value="cars">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
-                <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+                <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
                   <CardHeader>
-                    <CardTitle>Lista de Carros</CardTitle>
+                    <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Lista de Carros</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <Table>
                       <TableHeader>
-                        <TableRow>
-                          <TableHead>Modelo</TableHead>
-                          <TableHead>Placa</TableHead>
-                          <TableHead>Ano</TableHead>
-                          <TableHead>Valor/Semana</TableHead>
-                          <TableHead>Status</TableHead>
+                        <TableRow className={isDark ? 'border-slate-700' : ''}>
+                          <TableHead className={isDark ? 'text-slate-300' : ''}>Modelo</TableHead>
+                          <TableHead className={isDark ? 'text-slate-300' : ''}>Placa</TableHead>
+                          <TableHead className={isDark ? 'text-slate-300' : ''}>Ano</TableHead>
+                          <TableHead className={isDark ? 'text-slate-300' : ''}>Valor/Semana</TableHead>
+                          <TableHead className={isDark ? 'text-slate-300' : ''}>Status</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {cars.map((car) => (
-                          <TableRow key={car.id}>
-                            <TableCell className="font-medium">{car.modelo}</TableCell>
-                            <TableCell>{car.placa}</TableCell>
-                            <TableCell>{car.ano}</TableCell>
-                            <TableCell>R$ {car.valor_semanal.toFixed(2)}</TableCell>
+                          <TableRow key={car.id} className={isDark ? 'border-slate-700' : ''}>
+                            <TableCell className={`font-medium ${isDark ? 'text-white' : ''}`}>{car.modelo}</TableCell>
+                            <TableCell className={isDark ? 'text-slate-300' : ''}>{car.placa}</TableCell>
+                            <TableCell className={isDark ? 'text-slate-300' : ''}>{car.ano}</TableCell>
+                            <TableCell className={isDark ? 'text-slate-300' : ''}>R$ {car.valor_semanal.toFixed(2)}</TableCell>
                             <TableCell>
                               <Badge 
                                 variant="outline" 
                                 className={
-                                  car.status === 'disponivel' ? 'bg-green-50 text-green-700' :
-                                  car.status === 'alugado' ? 'bg-blue-50 text-blue-700' :
-                                  'bg-orange-50 text-orange-700'
+                                  car.status === 'disponivel' ? 'bg-green-50 text-green-700 border-green-200' :
+                                  car.status === 'alugado' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                                  'bg-orange-50 text-orange-700 border-orange-200'
                                 }
                               >
                                 {car.status}
@@ -426,35 +776,37 @@ function App() {
                 </Card>
               </div>
 
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+              <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
                 <CardHeader>
-                  <CardTitle>Cadastrar Novo Carro</CardTitle>
+                  <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Cadastrar Novo Carro</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleCreateCar} className="space-y-4">
                     <div>
-                      <Label htmlFor="modelo">Modelo</Label>
+                      <Label htmlFor="modelo" className={isDark ? 'text-slate-300' : ''}>Modelo</Label>
                       <Input
                         id="modelo"
                         value={newCar.modelo}
                         onChange={(e) => setNewCar({...newCar, modelo: e.target.value})}
                         placeholder="Ex: Honda Civic"
                         required
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="placa">Placa</Label>
+                      <Label htmlFor="placa" className={isDark ? 'text-slate-300' : ''}>Placa</Label>
                       <Input
                         id="placa"
                         value={newCar.placa}
                         onChange={(e) => setNewCar({...newCar, placa: e.target.value})}
                         placeholder="Ex: ABC-1234"
                         required
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <Label htmlFor="ano">Ano</Label>
+                        <Label htmlFor="ano" className={isDark ? 'text-slate-300' : ''}>Ano</Label>
                         <Input
                           id="ano"
                           type="number"
@@ -462,21 +814,23 @@ function App() {
                           onChange={(e) => setNewCar({...newCar, ano: e.target.value})}
                           placeholder="2020"
                           required
+                          className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                         />
                       </div>
                       <div>
-                        <Label htmlFor="cor">Cor</Label>
+                        <Label htmlFor="cor" className={isDark ? 'text-slate-300' : ''}>Cor</Label>
                         <Input
                           id="cor"
                           value={newCar.cor}
                           onChange={(e) => setNewCar({...newCar, cor: e.target.value})}
                           placeholder="Branco"
                           required
+                          className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                         />
                       </div>
                     </div>
                     <div>
-                      <Label htmlFor="valor_semanal">Valor por Semana (R$)</Label>
+                      <Label htmlFor="valor_semanal" className={isDark ? 'text-slate-300' : ''}>Valor por Semana (R$)</Label>
                       <Input
                         id="valor_semanal"
                         type="number"
@@ -485,9 +839,10 @@ function App() {
                         onChange={(e) => setNewCar({...newCar, valor_semanal: e.target.value})}
                         placeholder="350.00"
                         required
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
-                    <Button type="submit" className="w-full">
+                    <Button type="submit" className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
                       <Plus className="h-4 w-4 mr-2" />
                       Cadastrar Carro
                     </Button>
@@ -497,31 +852,31 @@ function App() {
             </div>
           </TabsContent>
 
-          {/* Users */}
+          {/* Users Tab */}
           <TabsContent value="users">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
-                <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+                <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
                   <CardHeader>
-                    <CardTitle>Lista de Usuários</CardTitle>
+                    <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Lista de Usuários</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <Table>
                       <TableHeader>
-                        <TableRow>
-                          <TableHead>Nome</TableHead>
-                          <TableHead>Telefone</TableHead>
-                          <TableHead>CPF</TableHead>
-                          <TableHead>Email</TableHead>
+                        <TableRow className={isDark ? 'border-slate-700' : ''}>
+                          <TableHead className={isDark ? 'text-slate-300' : ''}>Nome</TableHead>
+                          <TableHead className={isDark ? 'text-slate-300' : ''}>Telefone</TableHead>
+                          <TableHead className={isDark ? 'text-slate-300' : ''}>CPF</TableHead>
+                          <TableHead className={isDark ? 'text-slate-300' : ''}>Email</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {users.map((user) => (
-                          <TableRow key={user.id}>
-                            <TableCell className="font-medium">{user.nome}</TableCell>
-                            <TableCell>{user.telefone}</TableCell>
-                            <TableCell>{user.cpf}</TableCell>
-                            <TableCell>{user.email || '-'}</TableCell>
+                          <TableRow key={user.id} className={isDark ? 'border-slate-700' : ''}>
+                            <TableCell className={`font-medium ${isDark ? 'text-white' : ''}`}>{user.nome}</TableCell>
+                            <TableCell className={isDark ? 'text-slate-300' : ''}>{user.telefone}</TableCell>
+                            <TableCell className={isDark ? 'text-slate-300' : ''}>{user.cpf}</TableCell>
+                            <TableCell className={isDark ? 'text-slate-300' : ''}>{user.email || '-'}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -530,63 +885,68 @@ function App() {
                 </Card>
               </div>
 
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+              <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
                 <CardHeader>
-                  <CardTitle>Cadastrar Novo Usuário</CardTitle>
+                  <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Cadastrar Novo Usuário</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleCreateUser} className="space-y-4">
                     <div>
-                      <Label htmlFor="nome">Nome Completo</Label>
+                      <Label htmlFor="nome" className={isDark ? 'text-slate-300' : ''}>Nome Completo</Label>
                       <Input
                         id="nome"
                         value={newUser.nome}
                         onChange={(e) => setNewUser({...newUser, nome: e.target.value})}
                         placeholder="João Silva"
                         required
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="telefone">Telefone</Label>
+                      <Label htmlFor="telefone" className={isDark ? 'text-slate-300' : ''}>Telefone</Label>
                       <Input
                         id="telefone"
                         value={newUser.telefone}
                         onChange={(e) => setNewUser({...newUser, telefone: e.target.value})}
                         placeholder="(11) 99999-9999"
                         required
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="cpf">CPF</Label>
+                      <Label htmlFor="cpf" className={isDark ? 'text-slate-300' : ''}>CPF</Label>
                       <Input
                         id="cpf"
                         value={newUser.cpf}
                         onChange={(e) => setNewUser({...newUser, cpf: e.target.value})}
                         placeholder="000.000.000-00"
                         required
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="endereco">Endereço</Label>
+                      <Label htmlFor="endereco" className={isDark ? 'text-slate-300' : ''}>Endereço</Label>
                       <Input
                         id="endereco"
                         value={newUser.endereco}
                         onChange={(e) => setNewUser({...newUser, endereco: e.target.value})}
                         placeholder="Rua das Flores, 123"
                         required
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="email">Email (opcional)</Label>
+                      <Label htmlFor="email" className={isDark ? 'text-slate-300' : ''}>Email (opcional)</Label>
                       <Input
                         id="email"
                         type="email"
                         value={newUser.email}
                         onChange={(e) => setNewUser({...newUser, email: e.target.value})}
                         placeholder="joao@email.com"
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
-                    <Button type="submit" className="w-full">
+                    <Button type="submit" className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
                       <Plus className="h-4 w-4 mr-2" />
                       Cadastrar Usuário
                     </Button>
@@ -596,33 +956,33 @@ function App() {
             </div>
           </TabsContent>
 
-          {/* Contracts */}
+          {/* Contracts Tab */}
           <TabsContent value="contracts">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
-                <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+                <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
                   <CardHeader>
-                    <CardTitle>Contratos Ativos</CardTitle>
+                    <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Contratos Ativos</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       {contracts.map((contract) => (
-                        <div key={contract.id} className="p-4 border rounded-lg bg-slate-50">
+                        <div key={contract.id} className={`p-4 border rounded-lg ${isDark ? 'bg-slate-700 border-slate-600' : 'bg-slate-50 border-slate-200'}`}>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
-                              <p className="text-sm text-slate-600">Cliente</p>
-                              <p className="font-medium">{contract.user?.nome}</p>
-                              <p className="text-xs text-slate-500">{contract.user?.telefone}</p>
+                              <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Cliente</p>
+                              <p className={`font-medium ${isDark ? 'text-white' : 'text-slate-800'}`}>{contract.user?.nome}</p>
+                              <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>{contract.user?.telefone}</p>
                             </div>
                             <div>
-                              <p className="text-sm text-slate-600">Carro</p>
-                              <p className="font-medium">{contract.car?.modelo}</p>
-                              <p className="text-xs text-slate-500">{contract.car?.placa}</p>
+                              <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Carro</p>
+                              <p className={`font-medium ${isDark ? 'text-white' : 'text-slate-800'}`}>{contract.car?.modelo}</p>
+                              <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>{contract.car?.placa}</p>
                             </div>
                             <div className="flex flex-col gap-2">
                               <div className="flex justify-between text-sm">
-                                <span>Valor:</span>
-                                <span className="font-medium">R$ {contract.valor_semanal?.toFixed(2)}</span>
+                                <span className={isDark ? 'text-slate-400' : 'text-slate-600'}>Valor:</span>
+                                <span className={`font-medium ${isDark ? 'text-white' : 'text-slate-800'}`}>R$ {contract.valor_semanal?.toFixed(2)}</span>
                               </div>
                               <Button 
                                 size="sm" 
@@ -641,27 +1001,27 @@ function App() {
                 </Card>
               </div>
 
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+              <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
                 <CardHeader>
-                  <CardTitle>Criar Novo Contrato</CardTitle>
+                  <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Criar Novo Contrato</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleCreateContract} className="space-y-4">
                     <div>
-                      <Label htmlFor="user_id">Usuário</Label>
+                      <Label htmlFor="user_id" className={isDark ? 'text-slate-300' : ''}>Usuário</Label>
                       <Select value={newContract.user_id} onValueChange={(value) => setNewContract({...newContract, user_id: value})}>
-                        <SelectTrigger>
+                        <SelectTrigger className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}>
                           <SelectValue placeholder="Selecione um usuário" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className={isDark ? 'bg-slate-700 border-slate-600' : ''}>
                           {users.map((user) => (
-                            <SelectItem key={user.id} value={user.id}>{user.nome}</SelectItem>
+                            <SelectItem key={user.id} value={user.id} className={isDark ? 'text-white focus:bg-slate-600' : ''}>{user.nome}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
                     <div>
-                      <Label htmlFor="car_id">Carro</Label>
+                      <Label htmlFor="car_id" className={isDark ? 'text-slate-300' : ''}>Carro</Label>
                       <Select value={newContract.car_id} onValueChange={(value) => {
                         const selectedCar = cars.find(c => c.id === value);
                         setNewContract({
@@ -670,12 +1030,12 @@ function App() {
                           valor_semanal: selectedCar ? selectedCar.valor_semanal.toString() : ''
                         });
                       }}>
-                        <SelectTrigger>
+                        <SelectTrigger className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}>
                           <SelectValue placeholder="Selecione um carro" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className={isDark ? 'bg-slate-700 border-slate-600' : ''}>
                           {cars.filter(car => car.status === 'disponivel').map((car) => (
-                            <SelectItem key={car.id} value={car.id}>
+                            <SelectItem key={car.id} value={car.id} className={isDark ? 'text-white focus:bg-slate-600' : ''}>
                               {car.modelo} - {car.placa} (R$ {car.valor_semanal.toFixed(2)})
                             </SelectItem>
                           ))}
@@ -683,24 +1043,24 @@ function App() {
                       </Select>
                     </div>
                     <div>
-                      <Label htmlFor="dia_pagamento">Dia de Pagamento</Label>
+                      <Label htmlFor="dia_pagamento" className={isDark ? 'text-slate-300' : ''}>Dia de Pagamento</Label>
                       <Select value={newContract.dia_pagamento} onValueChange={(value) => setNewContract({...newContract, dia_pagamento: value})}>
-                        <SelectTrigger>
+                        <SelectTrigger className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}>
                           <SelectValue placeholder="Escolha o dia" />
                         </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="1">Segunda-feira</SelectItem>
-                          <SelectItem value="2">Terça-feira</SelectItem>
-                          <SelectItem value="3">Quarta-feira</SelectItem>
-                          <SelectItem value="4">Quinta-feira</SelectItem>
-                          <SelectItem value="5">Sexta-feira</SelectItem>
-                          <SelectItem value="6">Sábado</SelectItem>
-                          <SelectItem value="7">Domingo</SelectItem>
+                        <SelectContent className={isDark ? 'bg-slate-700 border-slate-600' : ''}>
+                          <SelectItem value="1" className={isDark ? 'text-white focus:bg-slate-600' : ''}>Segunda-feira</SelectItem>
+                          <SelectItem value="2" className={isDark ? 'text-white focus:bg-slate-600' : ''}>Terça-feira</SelectItem>
+                          <SelectItem value="3" className={isDark ? 'text-white focus:bg-slate-600' : ''}>Quarta-feira</SelectItem>
+                          <SelectItem value="4" className={isDark ? 'text-white focus:bg-slate-600' : ''}>Quinta-feira</SelectItem>
+                          <SelectItem value="5" className={isDark ? 'text-white focus:bg-slate-600' : ''}>Sexta-feira</SelectItem>
+                          <SelectItem value="6" className={isDark ? 'text-white focus:bg-slate-600' : ''}>Sábado</SelectItem>
+                          <SelectItem value="7" className={isDark ? 'text-white focus:bg-slate-600' : ''}>Domingo</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div>
-                      <Label htmlFor="valor_semanal">Valor Semanal (R$)</Label>
+                      <Label htmlFor="valor_semanal" className={isDark ? 'text-slate-300' : ''}>Valor Semanal (R$)</Label>
                       <Input
                         id="valor_semanal"
                         type="number"
@@ -708,19 +1068,21 @@ function App() {
                         value={newContract.valor_semanal}
                         onChange={(e) => setNewContract({...newContract, valor_semanal: e.target.value})}
                         required
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="data_inicio">Data de Início</Label>
+                      <Label htmlFor="data_inicio" className={isDark ? 'text-slate-300' : ''}>Data de Início</Label>
                       <Input
                         id="data_inicio"
                         type="date"
                         value={newContract.data_inicio}
                         onChange={(e) => setNewContract({...newContract, data_inicio: e.target.value})}
                         required
+                        className={isDark ? 'bg-slate-700 border-slate-600 text-white' : ''}
                       />
                     </div>
-                    <Button type="submit" className="w-full">
+                    <Button type="submit" className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
                       <Plus className="h-4 w-4 mr-2" />
                       Criar Contrato
                     </Button>
@@ -730,38 +1092,38 @@ function App() {
             </div>
           </TabsContent>
 
-          {/* Payments */}
+          {/* Payments Tab */}
           <TabsContent value="payments">
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+            <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
               <CardHeader>
-                <CardTitle>Todos os Pagamentos</CardTitle>
+                <CardTitle className={isDark ? 'text-white' : 'text-slate-800'}>Todos os Pagamentos</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Data Vencimento</TableHead>
-                      <TableHead>Valor Original</TableHead>
-                      <TableHead>Multa</TableHead>
-                      <TableHead>Total</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Ações</TableHead>
+                    <TableRow className={isDark ? 'border-slate-700' : ''}>
+                      <TableHead className={isDark ? 'text-slate-300' : ''}>Data Vencimento</TableHead>
+                      <TableHead className={isDark ? 'text-slate-300' : ''}>Valor Original</TableHead>
+                      <TableHead className={isDark ? 'text-slate-300' : ''}>Multa</TableHead>
+                      <TableHead className={isDark ? 'text-slate-300' : ''}>Total</TableHead>
+                      <TableHead className={isDark ? 'text-slate-300' : ''}>Status</TableHead>
+                      <TableHead className={isDark ? 'text-slate-300' : ''}>Ações</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {payments.map((payment) => (
-                      <TableRow key={payment.id}>
-                        <TableCell>{new Date(payment.data_vencimento).toLocaleDateString('pt-BR')}</TableCell>
-                        <TableCell>R$ {payment.valor_original.toFixed(2)}</TableCell>
-                        <TableCell>R$ {payment.valor_multa.toFixed(2)}</TableCell>
-                        <TableCell className="font-bold">R$ {payment.valor_total.toFixed(2)}</TableCell>
+                      <TableRow key={payment.id} className={isDark ? 'border-slate-700' : ''}>
+                        <TableCell className={isDark ? 'text-slate-300' : ''}>{new Date(payment.data_vencimento).toLocaleDateString('pt-BR')}</TableCell>
+                        <TableCell className={isDark ? 'text-slate-300' : ''}>R$ {payment.valor_original.toFixed(2)}</TableCell>
+                        <TableCell className={isDark ? 'text-slate-300' : ''}>R$ {payment.valor_multa.toFixed(2)}</TableCell>
+                        <TableCell className={`font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>R$ {payment.valor_total.toFixed(2)}</TableCell>
                         <TableCell>
                           <Badge 
                             variant="outline"
                             className={
-                              payment.status === 'pago' ? 'bg-green-50 text-green-700' :
-                              payment.status === 'atrasado' ? 'bg-red-50 text-red-700' :
-                              'bg-yellow-50 text-yellow-700'
+                              payment.status === 'pago' ? 'bg-green-50 text-green-700 border-green-200' :
+                              payment.status === 'atrasado' ? 'bg-red-50 text-red-700 border-red-200' :
+                              'bg-yellow-50 text-yellow-700 border-yellow-200'
                             }
                           >
                             {payment.status}
@@ -774,6 +1136,7 @@ function App() {
                                 size="sm" 
                                 variant="outline"
                                 onClick={() => setShowQRCode(payment.qr_code_pix)}
+                                className={isDark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : ''}
                               >
                                 <QrCode className="h-4 w-4" />
                               </Button>
@@ -783,7 +1146,7 @@ function App() {
                                 size="sm" 
                                 variant="outline"
                                 onClick={() => markAsPaid(payment.id)}
-                                className="text-green-600 hover:text-green-700"
+                                className="text-green-600 hover:text-green-700 border-green-200 hover:bg-green-50"
                               >
                                 <CheckCircle className="h-4 w-4" />
                               </Button>
@@ -798,9 +1161,9 @@ function App() {
             </Card>
           </TabsContent>
 
-          {/* Overdue Payments */}
+          {/* Overdue Payments Tab */}
           <TabsContent value="overdue">
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+            <Card className={`${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white/80'} backdrop-blur-sm border-0 shadow-lg`}>
               <CardHeader>
                 <CardTitle className="text-red-600">
                   <AlertTriangle className="h-5 w-5 inline mr-2" />
@@ -810,18 +1173,18 @@ function App() {
               <CardContent>
                 <div className="space-y-4">
                   {overduePayments.map((payment) => (
-                    <div key={payment.id} className="p-4 border-l-4 border-red-500 bg-red-50 rounded-r-lg">
+                    <div key={payment.id} className={`p-4 border-l-4 border-red-500 rounded-r-lg ${isDark ? 'bg-red-900/20 border-r border-t border-b border-red-800' : 'bg-red-50 border-r border-t border-b border-red-200'}`}>
                       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
                         <div>
-                          <p className="text-sm text-slate-600">Vencimento</p>
-                          <p className="font-medium">{new Date(payment.data_vencimento).toLocaleDateString('pt-BR')}</p>
+                          <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Vencimento</p>
+                          <p className={`font-medium ${isDark ? 'text-white' : 'text-slate-800'}`}>{new Date(payment.data_vencimento).toLocaleDateString('pt-BR')}</p>
                           <p className="text-xs text-red-600">{payment.dias_atraso} dias de atraso</p>
                         </div>
                         <div>
-                          <p className="text-sm text-slate-600">Valores</p>
-                          <p className="text-sm">Original: R$ {payment.valor_original.toFixed(2)}</p>
+                          <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Valores</p>
+                          <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Original: R$ {payment.valor_original.toFixed(2)}</p>
                           <p className="text-sm text-red-600">Multa: R$ {payment.valor_multa.toFixed(2)}</p>
-                          <p className="font-bold">Total: R$ {payment.valor_total.toFixed(2)}</p>
+                          <p className={`font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Total: R$ {payment.valor_total.toFixed(2)}</p>
                         </div>
                         <div>
                           {payment.qr_code_pix && (
@@ -847,9 +1210,9 @@ function App() {
                     </div>
                   ))}
                   {overduePayments.length === 0 && (
-                    <div className="text-center py-8 text-slate-500">
+                    <div className="text-center py-8">
                       <CheckCircle className="h-12 w-12 mx-auto mb-2 text-green-500" />
-                      <p>Nenhum pagamento em atraso! 🎉</p>
+                      <p className={isDark ? 'text-slate-300' : 'text-slate-500'}>Nenhum pagamento em atraso! 🎉</p>
                     </div>
                   )}
                 </div>
@@ -860,22 +1223,67 @@ function App() {
 
         {/* QR Code Modal */}
         <Dialog open={!!showQRCode} onOpenChange={() => setShowQRCode('')}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className={`sm:max-w-md ${isDark ? 'bg-slate-800 border-slate-700' : 'bg-white'}`}>
             <DialogHeader>
-              <DialogTitle>QR Code PIX</DialogTitle>
-              <DialogDescription>
+              <DialogTitle className={isDark ? 'text-white' : 'text-slate-800'}>QR Code PIX</DialogTitle>
+              <DialogDescription className={isDark ? 'text-slate-300' : 'text-slate-600'}>
                 Escaneie este código para realizar o pagamento
               </DialogDescription>
             </DialogHeader>
             <div className="flex justify-center p-6">
               {showQRCode && (
-                <img src={showQRCode} alt="QR Code PIX" className="max-w-full h-auto" />
+                <img src={showQRCode} alt="QR Code PIX" className="max-w-full h-auto rounded-lg" />
               )}
             </div>
           </DialogContent>
         </Dialog>
       </div>
+      <Toaster />
     </div>
+  );
+}
+
+// Protected Route Component
+function ProtectedRoute({ children }) {
+  const { user, loading } = React.useContext(AuthContext);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
+
+// Main App Component
+function App() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <Router>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route 
+              path="/dashboard" 
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
