@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentPay Manager - Pagamentos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen font-sans">
+    <div class="container mx-auto p-6 space-y-6">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-4xl font-bold text-slate-800 mb-2">
+                    💳 Gestão de Pagamentos
+                </h1>
+                <p class="text-lg text-slate-600">
+                    Controle todos os pagamentos e gere PIX automático
+                </p>
+            </div>
+        </div>
+
+        <!-- Resumo -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Pendentes</p>
+                        <p class="text-2xl font-bold text-yellow-600">5</p>
+                    </div>
+                    <div class="text-yellow-500">⏳</div>
+                </div>
+            </div>
+
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Atrasados</p>
+                        <p class="text-2xl font-bold text-red-600">3</p>
+                    </div>
+                    <div class="text-red-500">⚠️</div>
+                </div>
+            </div>
+
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Pagos</p>
+                        <p class="text-2xl font-bold text-green-600">15</p>
+                    </div>
+                    <div class="text-green-500">✅</div>
+                </div>
+            </div>
+
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Total Arrecadado</p>
+                        <p class="text-2xl font-bold text-slate-800">R$ 13.270</p>
+                    </div>
+                    <div class="text-emerald-500">💰</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Pagamentos -->
+        <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-xl">
+            <div class="p-6 border-b">
+                <h3 class="text-lg font-semibold text-slate-800">Todos os Pagamentos</h3>
+            </div>
+            <div class="p-6">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b">
+                            <th class="text-left py-3 text-sm font-medium text-slate-600">Cliente</th>
+                            <th class="text-left py-3 text-sm font-medium text-slate-600">Vencimento</th>
+                            <th class="text-left py-3 text-sm font-medium text-slate-600">Valor Original</th>
+                            <th class="text-left py-3 text-sm font-medium text-slate-600">Multa</th>
+                            <th class="text-left py-3 text-sm font-medium text-slate-600">Total</th>
+                            <th class="text-left py-3 text-sm font-medium text-slate-600">Status</th>
+                            <th class="text-left py-3 text-sm font-medium text-slate-600">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="py-4 font-medium text-slate-800">João Silva</td>
+                            <td class="py-4 text-slate-600">15/09/2024</td>
+                            <td class="py-4 text-slate-600">R$ 350,00</td>
+                            <td class="py-4 text-slate-600">R$ 0,00</td>
+                            <td class="py-4 font-bold text-slate-800">R$ 350,00</td>
+                            <td class="py-4">
+                                <span class="bg-yellow-50 text-yellow-700 border border-yellow-200 px-3 py-1 rounded-full text-sm">
+                                    pendente
+                                </span>
+                            </td>
+                            <td class="py-4">
+                                <div class="flex gap-2">
+                                    <button class="bg-blue-100 hover:bg-blue-200 text-blue-700 p-2 rounded-lg text-sm">
+                                        📱
+                                    </button>
+                                    <button class="bg-green-100 hover:bg-green-200 text-green-700 p-2 rounded-lg text-sm">
+                                        ✅
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="py-4 font-medium text-slate-800">Maria Santos</td>
+                            <td class="py-4 text-slate-600">12/09/2024</td>
+                            <td class="py-4 text-slate-600">R$ 380,00</td>
+                            <td class="py-4 text-red-600">R$ 150,00</td>
+                            <td class="py-4 font-bold text-slate-800">R$ 530,00</td>
+                            <td class="py-4">
+                                <span class="bg-red-50 text-red-700 border border-red-200 px-3 py-1 rounded-full text-sm">
+                                    atrasado
+                                </span>
+                            </td>
+                            <td class="py-4">
+                                <div class="flex gap-2">
+                                    <button class="bg-blue-100 hover:bg-blue-200 text-blue-700 p-2 rounded-lg text-sm">
+                                        📱
+                                    </button>
+                                    <button class="bg-green-100 hover:bg-green-200 text-green-700 p-2 rounded-lg text-sm">
+                                        ✅
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="py-4 font-medium text-slate-800">Carlos Lima</td>
+                            <td class="py-4 text-slate-600">08/09/2024</td>
+                            <td class="py-4 text-slate-600">R$ 300,00</td>
+                            <td class="py-4 text-slate-600">R$ 0,00</td>
+                            <td class="py-4 font-bold text-slate-800">R$ 300,00</td>
+                            <td class="py-4">
+                                <span class="bg-green-50 text-green-700 border border-green-200 px-3 py-1 rounded-full text-sm">
+                                    pago
+                                </span>
+                            </td>
+                            <td class="py-4">
+                                <span class="text-sm text-slate-400">✅ Pago em 08/09</span>
+                            </td>
+                        </tr>
+                        <tr class="border-b hover:bg-slate-50">
+                            <td class="py-4 font-medium text-slate-800">Ana Costa</td>
+                            <td class="py-4 text-slate-600">10/09/2024</td>
+                            <td class="py-4 text-slate-600">R$ 320,00</td>
+                            <td class="py-4 text-red-600">R$ 100,00</td>
+                            <td class="py-4 font-bold text-slate-800">R$ 420,00</td>
+                            <td class="py-4">
+                                <span class="bg-red-50 text-red-700 border border-red-200 px-3 py-1 rounded-full text-sm">
+                                    atrasado
+                                </span>
+                            </td>
+                            <td class="py-4">
+                                <div class="flex gap-2">
+                                    <button class="bg-blue-100 hover:bg-blue-200 text-blue-700 p-2 rounded-lg text-sm">
+                                        📱
+                                    </button>
+                                    <button class="bg-green-100 hover:bg-green-200 text-green-700 p-2 rounded-lg text-sm">
+                                        ✅
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- QR Code Modal -->
+        <div class="fixed inset-0 bg-black/50 flex items-center justify-center p-4" style="display: none;" id="qrModal">
+            <div class="bg-white rounded-xl p-8 max-w-md w-full">
+                <div class="text-center">
+                    <h3 class="text-xl font-semibold text-slate-800 mb-4">QR Code PIX</h3>
+                    <p class="text-slate-600 mb-6">Escaneie este código para realizar o pagamento</p>
+                    
+                    <!-- QR Code placeholder -->
+                    <div class="bg-slate-100 w-64 h-64 mx-auto rounded-lg flex items-center justify-center mb-6">
+                        <div class="text-6xl">📱</div>
+                    </div>
+                    
+                    <div class="bg-slate-50 p-4 rounded-lg mb-6">
+                        <p class="text-sm text-slate-600 mb-2">PIX Copia e Cola:</p>
+                        <p class="text-xs bg-white p-3 rounded border font-mono break-all">
+                            00020126580014br.gov.bcb.pix2536d4f8c1-82b2-4b68-a6f5-7a8b9c0d1e2f3g4h5203BRL5925RENTPAY MANAGER LTDA6009SAO PAULO62070503***6304ABCD
+                        </p>
+                    </div>
+                    
+                    <button onclick="document.getElementById('qrModal').style.display='none'" 
+                            class="bg-slate-600 hover:bg-slate-700 text-white px-6 py-2 rounded-lg">
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showQR() {
+            document.getElementById('qrModal').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
