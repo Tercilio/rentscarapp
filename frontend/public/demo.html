@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentPay Manager - Dashboard Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen font-sans">
+    <div class="container mx-auto p-6 space-y-6">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-4xl font-bold text-slate-800 mb-2">
+                    🚗 RentPay Manager
+                </h1>
+                <p class="text-lg text-slate-600">
+                    Bem-vindo, Admin! Sistema de Gestão de Aluguel
+                </p>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button class="flex items-center space-x-2 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-lg px-4 py-2 hover:bg-white transition-all">
+                    <span class="text-sm">🌙</span>
+                    <span class="text-sm">Dark</span>
+                </button>
+                <button class="flex items-center space-x-2 bg-white/80 backdrop-blur-sm border border-slate-200 rounded-lg px-4 py-2 hover:bg-white transition-all">
+                    <span class="text-sm">⬅️</span>
+                    <span class="text-sm">Sair</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Total de Carros</p>
+                        <p class="text-3xl font-bold text-slate-800">12</p>
+                    </div>
+                    <div class="h-8 w-8 text-blue-500">🚗</div>
+                </div>
+            </div>
+
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Usuários</p>
+                        <p class="text-3xl font-bold text-slate-800">8</p>
+                    </div>
+                    <div class="h-8 w-8 text-green-500">👥</div>
+                </div>
+            </div>
+
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Receita Total</p>
+                        <p class="text-3xl font-bold text-slate-800">R$ 15.420,00</p>
+                    </div>
+                    <div class="h-8 w-8 text-emerald-500">💰</div>
+                </div>
+            </div>
+
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Pagamentos Atrasados</p>
+                        <p class="text-3xl font-bold text-red-500">3</p>
+                    </div>
+                    <div class="h-8 w-8 text-red-500">⚠️</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white/80 backdrop-blur-sm rounded-xl p-2 mb-6">
+            <div class="grid grid-cols-6 gap-2">
+                <button class="flex items-center justify-center space-x-2 bg-blue-600 text-white rounded-lg px-4 py-3 transition-all">
+                    <span>🏠</span>
+                    <span class="hidden md:inline">Dashboard</span>
+                </button>
+                <button class="flex items-center justify-center space-x-2 hover:bg-slate-100 rounded-lg px-4 py-3 transition-all">
+                    <span>🚗</span>
+                    <span class="hidden md:inline">Carros</span>
+                </button>
+                <button class="flex items-center justify-center space-x-2 hover:bg-slate-100 rounded-lg px-4 py-3 transition-all">
+                    <span>👥</span>
+                    <span class="hidden md:inline">Usuários</span>
+                </button>
+                <button class="flex items-center justify-center space-x-2 hover:bg-slate-100 rounded-lg px-4 py-3 transition-all">
+                    <span>⚙️</span>
+                    <span class="hidden md:inline">Contratos</span>
+                </button>
+                <button class="flex items-center justify-center space-x-2 hover:bg-slate-100 rounded-lg px-4 py-3 transition-all">
+                    <span>💳</span>
+                    <span class="hidden md:inline">Pagamentos</span>
+                </button>
+                <button class="flex items-center justify-center space-x-2 hover:bg-slate-100 rounded-lg px-4 py-3 transition-all">
+                    <span>⚠️</span>
+                    <span class="hidden md:inline">Atrasados</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Status dos Carros -->
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-xl">
+                <div class="p-6 border-b">
+                    <h3 class="text-lg font-semibold text-slate-800">Status dos Carros</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-600">Disponíveis</span>
+                        <span class="bg-green-50 text-green-700 border border-green-200 px-3 py-1 rounded-full text-sm font-medium">
+                            7
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-600">Alugados</span>
+                        <span class="bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full text-sm font-medium">
+                            4
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-600">Manutenção</span>
+                        <span class="bg-orange-50 text-orange-700 border border-orange-200 px-3 py-1 rounded-full text-sm font-medium">
+                            1
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumo de Pagamentos -->
+            <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-xl">
+                <div class="p-6 border-b">
+                    <h3 class="text-lg font-semibold text-slate-800">Resumo de Pagamentos</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-600">Pendentes</span>
+                        <span class="bg-yellow-50 text-yellow-700 border border-yellow-200 px-3 py-1 rounded-full text-sm font-medium">
+                            5
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-600">Pagos</span>
+                        <span class="bg-green-50 text-green-700 border border-green-200 px-3 py-1 rounded-full text-sm font-medium">
+                            15
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-600">Receita Pendente</span>
+                        <span class="text-sm font-semibold text-slate-800">
+                            R$ 2.150,00
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contratos Ativos -->
+        <div class="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-xl">
+            <div class="p-6 border-b">
+                <h3 class="text-lg font-semibold text-slate-800">Contratos Ativos</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <!-- Contrato 1 -->
+                <div class="p-4 border rounded-lg bg-slate-50 border-slate-200">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <p class="text-sm text-slate-600">Cliente</p>
+                            <p class="font-medium text-slate-800">João Silva</p>
+                            <p class="text-xs text-slate-500">(11) 99999-1234</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-600">Carro</p>
+                            <p class="font-medium text-slate-800">Honda Civic</p>
+                            <p class="text-xs text-slate-500">ABC-1234</p>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-600">Valor:</span>
+                                <span class="font-medium text-slate-800">R$ 350,00</span>
+                            </div>
+                            <button class="bg-green-600 hover:bg-green-700 text-white rounded-lg px-4 py-2 text-sm flex items-center justify-center space-x-1">
+                                <span>📱</span>
+                                <span>Gerar PIX</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contrato 2 -->
+                <div class="p-4 border rounded-lg bg-slate-50 border-slate-200">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <p class="text-sm text-slate-600">Cliente</p>
+                            <p class="font-medium text-slate-800">Maria Santos</p>
+                            <p class="text-xs text-slate-500">(11) 88888-5678</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-600">Carro</p>
+                            <p class="font-medium text-slate-800">Toyota Corolla</p>
+                            <p class="text-xs text-slate-500">DEF-5678</p>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-600">Valor:</span>
+                                <span class="font-medium text-slate-800">R$ 380,00</span>
+                            </div>
+                            <button class="bg-green-600 hover:bg-green-700 text-white rounded-lg px-4 py-2 text-sm flex items-center justify-center space-x-1">
+                                <span>📱</span>
+                                <span>Gerar PIX</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
